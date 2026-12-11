@@ -1,0 +1,74 @@
+name: Build & Publish ValTrack Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Private Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Run Tests
+        run: cargo test -- --nocapture
+
+      - name: Build Release Binaries
+        env:
+          VALTRACK_UPDATE_REPO: ${{ github.repository }}
+          VALTRACK_LICENSE_PUBKEY_HEX: ${{ vars.VALTRACK_LICENSE_PUBKEY_HEX }}
+          VALTRACK_API_URL: ${{ vars.VALTRACK_API_URL }}
+          VALTRACK_WEB_URL: ${{ vars.VALTRACK_WEB_URL }}
+        run: cargo build --release --bin valtrack --bin valtrack-setup
+
+      - name: Prepare Release Manifest & Checksums
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$ver" }
+          $exe = "target/release/valtrack.exe"
+          $setup = "target/release/valtrack-setup.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $repo = $env:GITHUB_REPOSITORY
+          @{
+            version = $ver
+            tag = $tag
+            sha256 = $hash
+            download_url = "https://github.com/$repo/releases/latest/download/valtrack.exe"
+          } | ConvertTo-Json | Set-Content version.json
+          "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          "EXE_SHA256=$hash" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "ValTrack ${{ env.RELEASE_TAG }}"
+          make_latest: true
+          body: |
+            Automated build from `${{ github.sha }}`
+            sha256: ${{ env.EXE_SHA256 }}
+          files: |
+            target/release/valtrack.exe
+            target/release/valtrack-setup.exe
+            version.json

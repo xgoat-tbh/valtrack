@@ -1,0 +1,52 @@
+[package]
+name = "valtrack"
+version = "0.2.0"
+edition = "2024"
+description = "ValTrack — VALORANT Tactical Companion, Live Match Telemetry & Off-Angle Simulator"
+default-run = "valtrack"
+
+[[bin]]
+name = "valtrack"
+path = "src/main.rs"
+
+[[bin]]
+name = "valtrack-setup"
+path = "src/bin/valtrack_setup.rs"
+
+[[bin]]
+name = "valtrack-keygen"
+path = "src/bin/valtrack_keygen.rs"
+
+
+[dependencies]
+tao = "0.38.0"
+wry = "0.58.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "native-tls", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23.1"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

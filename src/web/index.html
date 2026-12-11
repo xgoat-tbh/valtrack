@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValTrack</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <!-- Full-Viewport Animated Tactical Boot Overlay (kept intact) -->
+  <div id="boot-overlay" class="boot-overlay">
+    <div class="boot-center">
+      <div class="boot-emblem-stage">
+        <div class="boot-core-glow"></div>
+        <div class="boot-radar-ring"></div>
+        <span class="tick tick-tl">+</span>
+        <span class="tick tick-tr">+</span>
+        <span class="tick tick-bl">+</span>
+        <span class="tick tick-br">+</span>
+        <svg class="boot-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <polygon class="svg-shield" points="60,8 106,34 106,86 60,112 14,86 14,34" />
+          <path class="svg-wing-outer" d="M27,42 L60,72 L93,42 L84,54 L60,79 L36,54 Z" />
+          <path class="svg-wing-inner" d="M36,61 L60,83 L84,61 L75,73 L60,92 L45,73 Z" />
+          <circle class="svg-radar-pip" cx="85" cy="34" r="4" />
+        </svg>
+      </div>
+      <div class="boot-wordmark">VAL<span>TRACK</span></div>
+      <div id="boot-step-text" class="boot-telemetry tnum">[01/04] MOUNTING LOCAL PROTOCOL &amp; ASSETS...</div>
+      <div class="boot-track">
+        <div id="boot-bar-fill" class="boot-fill" style="width: 25%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frameless Full-Width Top-Header App Shell (no sidebar, sharp edges) -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg class="title-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="#16222F" stroke="#ECE8E1" stroke-opacity="0.34" stroke-width="1.2" />
+          <path d="M5.5,8.5 L12,14.8 L18.5,8.5 L16.6,11.2 L12,16.2 L7.4,11.2 Z" fill="#FF4655" />
+          <path d="M7.8,13.2 L12,17.2 L16.2,13.2 L14.5,15.5 L12,18.6 L9.5,15.5 Z" fill="#FF4655" />
+        </svg>
+        <span class="title-name">VAL<span>TRACK</span></span>
+        <span id="phase-tag" class="phase-tag phase-offline">NO CLIENT</span>
+      </div>
+
+      <div id="title-drag" class="topbar-drag" title="Drag window"></div>
+
+      <div class="topbar-nav">
+        <button id="nav-update-btn" class="btn btn-sm btn-crimson hidden" type="button">UPDATE READY</button>
+        <button id="nav-settings-btn" class="btn btn-sm" type="button">SETTINGS</button>
+      </div>
+
+      <div class="titlebar-controls">
+        <button id="win-min" class="win-btn" type="button" title="Minimize">
+          <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" /></svg>
+        </button>
+        <button id="win-max" class="win-btn" type="button" title="Maximize / Restore">
+          <svg id="win-max-svg" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" /></svg>
+        </button>
+        <button id="win-close" class="win-btn win-btn-close" type="button" title="Hide to Tray">
+          <svg viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" /><line x1="9.5" y1="2.5" x2="2.5" y2="9.5" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-stage" class="main-stage"></main>
+
+    <footer class="app-footer tnum">
+      <span class="footer-legal">ValTrack isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.</span>
+      <span class="footer-keys">Esc: Minimize / Close</span>
+    </footer>
+  </div>
+
+  <!-- Dedicated Modal Settings Popup -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-title" class="modal-title">ValTrack Settings</h2>
+          <p class="modal-subtitle">Overlay behavior, live match telemetry &amp; API diagnostics</p>
+        </div>
+        <button id="btn-close-settings" class="btn btn-sm" type="button">CLOSE (ESC)</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-sec-title">ACCOUNT, LICENSE &amp; DEVICE BINDING</div>
+        <div class="modal-two-col">
+          <div class="modal-status tnum">Account: <strong id="settings-auth-email" style="color:var(--text)">—</strong> &bull; Plan: <strong id="settings-auth-plan" style="color:var(--crimson)">—</strong></div>
+          <div class="modal-status tnum">HWID: <strong id="settings-auth-hwid" style="color:var(--text)">—</strong> &bull; IP: <strong id="settings-auth-ip" style="color:var(--ally-slate)">—</strong></div>
+        </div>
+        <div class="modal-field-row">
+          <label for="opt-license-api" class="modal-field-lbl">ValTrack License &amp; Cloud Telemetry URL (leave default once hosted)</label>
+          <input id="opt-license-api" class="field-input" type="text" placeholder="https://api.yourdomain.com (blank until website deployed)" value="" />
+        </div>
+        <div class="modal-diag-actions">
+          <div class="modal-diag-left">
+            <button id="btn-open-checkout" class="btn btn-sm btn-ally" type="button">SUBSCRIPTION &amp; BILLING</button>
+          </div>
+          <button id="btn-logout" class="btn btn-sm btn-crimson" type="button">SIGN OUT</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-sec-title">MATCH INTELLIGENCE &amp; ALERTS</div>
+        <div class="modal-checks-grid">
+          <label class="chk"><input type="checkbox" id="opt-ext" /><span>Extended Stats (RR / Peak / WR%)</span></label>
+          <label class="chk"><input type="checkbox" id="opt-loadouts" /><span>Weapon Skins (Full Arsenal)</span></label>
+          <label class="chk"><input type="checkbox" id="opt-swap" /><span>Swap Attack / Defense Labels</span></label>
+          <label class="chk"><input type="checkbox" id="opt-alerts" /><span>Desktop Match &amp; Dodge Alerts</span></label>
+          <label class="chk"><input type="checkbox" id="opt-sound" /><span>Notification Sound Chimes</span></label>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-sec-title">WINDOW, TRAY &amp; FPS PERFORMANCE</div>
+        <div class="modal-checks-grid">
+          <label class="chk" title="Starts ValTrack quietly in the Windows tray at boot and pops open automatically as soon as VALORANT launches."><input type="checkbox" id="opt-auto-launch-val" /><span>Auto-Launch on VALORANT Startup</span></label>
+          <label class="chk"><input type="checkbox" id="opt-aot" /><span>Always on Top</span></label>
+          <label class="chk"><input type="checkbox" id="opt-tray" /><span>Minimize to Tray on Close</span></label>
+          <label class="chk"><input type="checkbox" id="opt-autohide" /><span>Auto-Hide During Live Match</span></label>
+          <label class="chk"><input type="checkbox" id="opt-lowfx" /><span>Low-FX Mode (Max FPS)</span></label>
+          <label class="chk"><input type="checkbox" id="opt-capture" /><span>Redacted Captures (./captures)</span></label>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-sec-title">CLOUD TELEMETRY, UPDATES &amp; DIAGNOSTICS</div>
+        <div class="modal-two-col">
+          <label class="chk"><input type="checkbox" id="opt-auto-update" /><span>Auto-Check Updates on Launch</span></label>
+          <div class="modal-status" style="align-self:center;">HenrikDev MMR telemetry runs cloud-side via your ValTrack subscription.</div>
+        </div>
+        <div class="modal-diag-actions">
+          <div class="modal-diag-left">
+            <button id="btn-check-update" class="btn btn-sm" type="button">CHECK UPDATE</button>
+            <button id="btn-install-update" class="btn btn-sm btn-crimson hidden" type="button">INSTALL UPDATE</button>
+            <button id="btn-refresh-assets" class="btn btn-sm" type="button">REFRESH ASSETS</button>
+            <button id="btn-poll-now" class="btn btn-sm btn-ally" type="button">POLL NOW</button>
+            <button id="btn-dump-diag" class="btn btn-sm" type="button">DEBUG DUMP</button>
+          </div>
+          <button id="btn-quit" class="btn btn-sm btn-crimson" type="button">QUIT APP</button>
+        </div>
+        <div id="settings-update-status" class="modal-status tnum">ValTrack v0.2.0</div>
+        <div id="settings-status-line" class="modal-status tnum">Assets: Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
