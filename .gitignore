@@ -1,5 +1,7 @@
 /target/
 /captures/
 /secrets/
+/.agents/
+/AGENTS.md
 *.pem
 *.key
